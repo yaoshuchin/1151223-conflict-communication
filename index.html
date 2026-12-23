@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1223衝突與溝通</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --page-bg: #F2E4CF;
+      --card-bg: #FEF5E7;
+      --card-border: #E5E0DF;
+      --card-radius: 0.65rem;
+      --card-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.05);
+      --accent: #38512F;
+      --accent-dim: #1e3715;
+      --accent-light: #516a48;
+      --accent-muted-bg: #e2ecdf;
+      --body-color: #3A3630;
+      --body-muted: rgba(58, 54, 48, 0.65);
+      --yellow-cell: #FCEC99;
+      --surface-neutral: #f1e8da;
+      --line-color: #d9cdba;
+      --heading-font: "Alexandria", "Noto Sans TC", sans-serif;
+      --body-font: "Source Sans 3", "Noto Sans TC", "Inter", sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--page-bg);
+      color: var(--body-color);
+      font-family: var(--body-font);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Password Gate */
+    #auth-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background-color: var(--page-bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--card-bg);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 2.5rem 2.25rem;
+      border: 1px solid rgba(56, 81, 47, 0.12);
+      text-align: center;
+    }
+
+    .auth-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background-color: var(--accent-muted-bg);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .auth-card h1 {
+      font-family: var(--heading-font);
+      color: var(--accent);
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      line-height: 1.3;
+    }
+
+    .auth-subtitle {
+      color: var(--body-muted);
+      font-size: 0.95rem;
+      margin: 0 0 1.75rem;
+    }
+
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .auth-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 0.8rem 2.8rem 0.8rem 1rem;
+      font-size: 1rem;
+      font-family: var(--body-font);
+      color: var(--body-color);
+      background-color: #fff;
+      border: 1.5px solid var(--line-color);
+      border-radius: 0.5rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .auth-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 81, 47, 0.15);
+    }
+
+    .toggle-vis-btn {
+      position: absolute;
+      right: 0.6rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--body-muted);
+      padding: 0.35rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.35rem;
+    }
+
+    .toggle-vis-btn:hover {
+      color: var(--accent);
+      background-color: var(--surface-neutral);
+    }
+
+    .auth-submit {
+      width: 100%;
+      padding: 0.82rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      font-family: var(--body-font);
+      color: #fff;
+      background-color: var(--accent);
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .auth-submit:hover {
+      background-color: var(--accent-dim);
+    }
+
+    .auth-submit:active {
+      transform: scale(0.99);
+    }
+
+    .auth-error {
+      color: #b42318;
+      background-color: #fef3f2;
+      border: 1px solid #fecdca;
+      border-radius: 0.45rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .auth-error.visible {
+      display: block;
+    }
+
+    .auth-note {
+      margin: 1.25rem 0 0;
+      font-size: 0.85rem;
+      color: var(--body-muted);
+    }
+
+    /* Main Content */
+    #app-content {
+      display: none;
+    }
+
+    #app-content.unlocked {
+      display: block;
+    }
+
+    /* Top Navbar */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background-color: rgba(254, 245, 231, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line-color);
+      padding: 0.65rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .nav-link-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.35rem 0.85rem;
+      border-radius: 0.4rem;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      background-color: var(--accent-muted-bg);
+      transition: background-color 0.2s;
+    }
+
+    .nav-link-btn:hover {
+      background-color: #d2e3cd;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      background-color: var(--accent-muted-bg);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .lock-btn {
+      background: transparent;
+      border: 1px solid var(--line-color);
+      color: var(--body-color);
+      font-size: 0.82rem;
+      font-family: var(--body-font);
+      padding: 0.25rem 0.7rem;
+      border-radius: 0.4rem;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .lock-btn:hover {
+      background-color: var(--surface-neutral);
+    }
+
+    /* Card Stack */
+    .deck-container {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 2rem 1rem 4.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .gamma-card {
+      background-color: var(--card-bg);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      padding: 2.5rem 2.75rem;
+      overflow: hidden;
+    }
+
+    .gamma-card.image-only {
+      padding: 1.25rem;
+    }
+
+    .gamma-card h1 {
+      font-family: var(--heading-font);
+      color: var(--accent);
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1.28;
+      margin: 0 0 0.9rem;
+    }
+
+    .gamma-card h1:last-child {
+      margin-bottom: 0;
+    }
+
+    .gamma-card h2 {
+      font-family: var(--heading-font);
+      color: var(--accent);
+      font-size: 1.45rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+    }
+
+    .gamma-card h3 {
+      font-family: var(--heading-font);
+      color: var(--accent);
+      font-size: 1.2rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0 0 0.6rem;
+    }
+
+    .gamma-card h4 {
+      font-family: var(--heading-font);
+      color: var(--accent);
+      font-size: 1.08rem;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0 0 0.35rem;
+    }
+
+    .gamma-card p {
+      margin: 0 0 0.85rem;
+    }
+
+    .gamma-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .gamma-card ul {
+      margin: 0.4rem 0 0.9rem;
+      padding-left: 1.45rem;
+    }
+
+    .gamma-card li {
+      margin-bottom: 0.35rem;
+    }
+
+    .gamma-card a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      word-break: break-all;
+    }
+
+    .gamma-card a:hover {
+      color: var(--accent-light);
+    }
+
+    .card-img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 0.45rem;
+      cursor: zoom-in;
+    }
+
+    .centered-img-wrap {
+      max-width: 560px;
+      margin: 1rem auto 0;
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .grid-2.align-start {
+      align-items: start;
+    }
+
+    .grid-2.target-row {
+      grid-template-columns: 140px minmax(0, 1fr);
+      gap: 1.5rem;
+      margin: 1rem 0 1.75rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.15rem;
+      margin-top: 1rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .sub-box {
+      background-color: var(--surface-neutral);
+      border-radius: 0.55rem;
+      padding: 1.2rem 1.25rem;
+      border: 1px solid var(--line-color);
+    }
+
+    .sub-box-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .icon-svg {
+      width: 24px;
+      height: 24px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .section-header-with-icon {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .section-header-with-icon h1 {
+      margin: 0;
+    }
+
+    /* Card 5 Yellow Cells */
+    .yellow-cell {
+      background-color: var(--yellow-cell);
+      border-radius: 0.55rem;
+      padding: 1.25rem 1rem;
+      text-align: center;
+      border: 1px solid rgba(56, 81, 47, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .yellow-cell img {
+      width: 100%;
+      max-width: 150px;
+      height: auto;
+      border-radius: 0.4rem;
+    }
+
+    /* Bookmark / Link Preview Cards */
+    .embed-preview-card {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 1.25rem;
+      border: 1px solid var(--line-color);
+      border-radius: 0.6rem;
+      background-color: #fffcf7;
+      overflow: hidden;
+      text-decoration: none !important;
+      color: var(--body-color) !important;
+      transition: box-shadow 0.2s, transform 0.15s;
+    }
+
+    .embed-preview-card:hover {
+      box-shadow: 0 6px 16px rgba(56, 81, 47, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .embed-preview-body {
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.45rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .embed-site-row {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.85rem;
+      color: var(--body-muted);
+    }
+
+    .embed-favicon {
+      width: 18px;
+      height: 18px;
+      border-radius: 3px;
+    }
+
+    .embed-title {
+      font-family: var(--heading-font);
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .embed-desc {
+      font-size: 0.9rem;
+      color: var(--body-muted);
+      line-height: 1.45;
+    }
+
+    .embed-cta {
+      display: inline-block;
+      margin-top: 0.35rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .embed-thumb {
+      width: 240px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background-color: var(--surface-neutral);
+    }
+
+    /* Card 11 MBTI 4 dimensions */
+    .mbti-dims {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0 1.25rem;
+    }
+
+    .mbti-dim-item {
+      background-color: var(--surface-neutral);
+      border-radius: 0.5rem;
+      padding: 0.85rem 1rem;
+      border-left: 4px solid var(--accent);
+    }
+
+    /* Card 14 Numbered Steps */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-top: 1rem;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background-color: var(--surface-neutral);
+      border-radius: 0.55rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--line-color);
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #fff;
+      font-family: var(--heading-font);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-item h3 {
+      margin: 0;
+    }
+
+    /* Card 15 Solid Banner */
+    .solid-citation-banner {
+      margin-top: 1.35rem;
+      background-color: var(--accent);
+      color: #fff;
+      padding: 1rem 1.35rem;
+      border-radius: 0.55rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-align: center;
+      line-height: 1.55;
+    }
+
+    /* Card 25 Table */
+    .shortcut-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--line-color);
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+
+    .shortcut-table td {
+      width: 50%;
+      padding: 1rem 1.15rem;
+      border: 1px solid var(--line-color);
+      vertical-align: top;
+      background-color: #fffcf7;
+    }
+
+    /* Card 36 Iframe */
+    .curipod-frame-wrap {
+      margin-top: 1rem;
+      border: 1px solid var(--line-color);
+      border-radius: 0.55rem;
+      overflow: hidden;
+      background-color: #fff;
+    }
+
+    .curipod-frame {
+      width: 100%;
+      height: 520px;
+      border: 0;
+      display: block;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(20, 18, 15, 0.85);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      cursor: zoom-out;
+    }
+
+    #lightbox.open {
+      display: flex;
+    }
+
+    #lightbox img {
+      max-width: 95vw;
+      max-height: 92vh;
+      border-radius: 0.5rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      cursor: default;
+    }
+
+    @media (max-width: 720px) {
+      .gamma-card {
+        padding: 1.65rem 1.25rem;
+      }
+      .gamma-card h1 {
+        font-size: 1.55rem;
+      }
+      .grid-2,
+      .grid-2.target-row,
+      .grid-3,
+      .grid-4,
+      .mbti-dims {
+        grid-template-columns: 1fr;
+      }
+      .embed-preview-card {
+        flex-direction: column;
+      }
+      .embed-thumb {
+        width: 100%;
+        height: 180px;
+      }
+      .shortcut-table td {
+        display: block;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Password Gate -->
+  <div id="auth-gate">
+    <div class="auth-card">
+      <div class="auth-badge">🔒 課程專區保護</div>
+      <h1>1223衝突與溝通</h1>
+      <p class="auth-subtitle">請輸入授權密碼以檢視完整課程內容</p>
+      <form class="auth-form" id="auth-form">
+        <div class="auth-input-wrap">
+          <input
+            type="password"
+            id="password-input"
+            class="auth-input"
+            placeholder="請輸入存取密碼"
+            autocomplete="current-password"
+            required
+          />
+          <button type="button" class="toggle-vis-btn" id="toggle-vis" aria-label="顯示或隱藏密碼">
+            👁️
+          </button>
+        </div>
+        <div id="auth-error" class="auth-error">密碼不正確，請重新輸入。</div>
+        <button type="submit" class="auth-submit">進入課程網頁</button>
+      </form>
+      <p class="auth-note">請向管理員或承辦人員洽詢密碼</p>
+    </div>
+  </div>
+
+  <!-- Main Site Content -->
+  <div id="app-content">
+    <header class="top-nav">
+      <div class="nav-left">
+        <a href="#top" class="nav-link-btn">點按此處</a>
+      </div>
+      <div class="nav-right">
+        <span class="status-pill">✓ 已驗證</span>
+        <button type="button" class="lock-btn" id="lock-btn">鎖定</button>
+      </div>
+    </header>
+
+    <main id="top" class="deck-container">
+
+      <!-- Card 1 -->
+      <section class="gamma-card image-only">
+        <img src="assets/card01_groups.png" alt="分組名單" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 2 -->
+      <section class="gamma-card">
+        <h1>AI賦能：素養導向教學策略與</h1>
+        <h1>課程設計增能</h1>
+        <div class="grid-2" style="margin-top: 1.25rem;">
+          <div>
+            <h1>衝突與溝通-合作方案擬定</h1>
+          </div>
+          <div>
+            <h2>AI機器人及示例出處：</h2>
+            <p>優履工作室×滔滔學教育學社</p>
+            <img src="assets/card02_intro.png" alt="優履工作室×滔滔學教育學社" class="card-img" loading="lazy" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 3 -->
+      <section class="gamma-card">
+        <h1>目標</h1>
+        <div class="grid-2 target-row">
+          <img src="assets/card03_target.png" alt="目標" class="card-img" loading="lazy" />
+          <h1 style="margin: 0;">運用AI，分析衝突訊息，擬定溝通策略。</h1>
+        </div>
+        <div class="grid-2 align-start">
+          <div class="sub-box">
+            <div class="sub-box-header">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 6.5C2 5.4 2.9 4.5 4 4.5h5c1.7 0 3 1.3 3 3v12c0-1.1-.9-2-2-2H4c-1.1 0-2-.9-2-2v-9z"/>
+                <path d="M22 6.5c0-1.1-.9-2-2-2h-5c-1.7 0-3 1.3-3 3v12c0-1.1.9-2 2-2h6c1.1 0 2-.9 2-2v-9z"/>
+              </svg>
+              <h2 style="margin: 0;">CK (Content Knowledge)</h2>
+            </div>
+            <p>人格取向理論、諮商理論、人際互動理論</p>
+          </div>
+          <div class="sub-box">
+            <div class="sub-box-header">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="14" height="10" rx="2"/>
+                <path d="M2 18h12"/>
+                <rect x="16" y="9" width="6" height="11" rx="1"/>
+              </svg>
+              <h2 style="margin: 0;">TK (Technological Knowledge)</h2>
+            </div>
+            <p>GEMINI平台使用、gemini技能機器人運用、多模態輸入、去標籤化操作</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 4 -->
+      <section class="gamma-card">
+        <a href="https://www.menti.com/almmjpw8jfcf" target="_blank" rel="noopener noreferrer" class="embed-preview-card">
+          <div class="embed-preview-body">
+            <div class="embed-site-row">
+              <img src="https://static.mentimeter.com/assets/logotype/favicon-192x192.png?v=2" alt="" class="embed-favicon" />
+              <span>Mentimeter</span>
+            </div>
+            <div class="embed-title">溝通卡關 check in</div>
+            <span class="embed-cta">Open in new tab ↗</span>
+          </div>
+          <img src="assets/card04_menti_checkin.jpg" alt="溝通卡關 check in" class="embed-thumb" loading="lazy" />
+        </a>
+      </section>
+
+      <!-- Card 5 -->
+      <section class="gamma-card">
+        <h1>使用AI機器人輔助流程</h1>
+        <div class="grid-3">
+          <div class="yellow-cell">
+            <img src="assets/card05_robot1.png" alt="1.分析群組對話" loading="lazy" />
+            <div>
+              <h4>1.分析群組對話</h4>
+              <p>使用DiSC與MBTI分析</p>
+            </div>
+          </div>
+          <div class="yellow-cell">
+            <img src="assets/card05_robot2.png" alt="2.評估內在需求" loading="lazy" />
+            <div>
+              <h4>2.評估內在需求</h4>
+              <p>使用薩提爾冰山模型分析</p>
+            </div>
+          </div>
+          <div class="yellow-cell">
+            <img src="assets/card05_robot3.png" alt="3.擬定共事方案" loading="lazy" />
+            <div>
+              <h4>3.擬定共事方案</h4>
+              <p>提供具體溝通改善策略</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 6 -->
+      <section class="gamma-card">
+        <h1>DiSC人格特質測驗</h1>
+        <p><a href="https://poe.com/preview/pEtgqOoTLIT8qbW40UFZ" target="_blank" rel="noopener noreferrer">https://poe.com/preview/pEtgqOoTLIT8qbW40UFZ</a></p>
+      </section>
+
+      <!-- Card 7 -->
+      <section class="gamma-card">
+        <a href="https://www.menti.com/alpa984j2yky" target="_blank" rel="noopener noreferrer" class="embed-preview-card">
+          <div class="embed-preview-body">
+            <div class="embed-site-row">
+              <img src="https://static.mentimeter.com/assets/logotype/favicon-192x192.png?v=2" alt="" class="embed-favicon" />
+              <span>Mentimeter</span>
+            </div>
+            <div class="embed-title">我的DiSC人格測驗結果是 - Mentimeter</div>
+            <div class="embed-desc">Be heard, collaborate, and share ideas—make meetings and classes more engaging with real conversations.</div>
+            <span class="embed-cta">Open in new tab ↗</span>
+          </div>
+          <img src="assets/card07_menti_disc.jpg" alt="我的DiSC人格測驗結果是" class="embed-thumb" loading="lazy" />
+        </a>
+      </section>
+
+      <!-- Card 8 -->
+      <section class="gamma-card image-only">
+        <img src="assets/card08_disc_banner.png" alt="DiSC" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 9 -->
+      <section class="gamma-card">
+        <h1>導入理論確保AI分析品質</h1>
+        <div class="section-header-with-icon">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <h1>DiSC理論</h1>
+        </div>
+        <p>D.I.S.C. 個人行為模式測驗，是由美國心理學家維廉‧馬斯頓（William Moulton Marston）提出；透過四種不同的性格，包括：</p>
+        <ul>
+          <li>掌控型（Dominance）</li>
+          <li>影響型（Influence）</li>
+          <li>穩定型（Steadiness）</li>
+          <li>分析型（Compliance）</li>
+        </ul>
+        <p>來解釋人的情緒反應和行為風格。</p>
+        <img src="assets/card09_disc_chart.webp" alt="DiSC人格分析" class="card-img" style="margin-top: 1rem;" loading="lazy" />
+      </section>
+
+      <!-- Card 10 -->
+      <section class="gamma-card image-only">
+        <img src="assets/card10_mbti_banner.png" alt="MBTI趣味課堂" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 11 -->
+      <section class="gamma-card">
+        <div class="section-header-with-icon">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <h1>MBTI16型性格指標—以榮格心理學為基礎的人格分析工具</h1>
+        </div>
+        <p>「MBTI測驗」的全稱是「邁爾斯布里格斯性格分類指標」（Myers-Briggs Type Indicator，簡稱MBTI），又稱作「16型人格測驗」，是美國作家凱薩琳・布里格斯（ Katharine Cook Briggs） 與女兒伊莎貝爾・邁爾斯（Isabel Myers） 共同開發的一套人格分析工具。</p>
+        <p>將人格特質分成4種面向，每種面向又有4組對立面，包括</p>
+        <div class="mbti-dims">
+          <div class="mbti-dim-item">
+            <h4>與外界互動時</h4>
+            <p>內向（Introversion）或<br/>外向（Extroversion）</p>
+          </div>
+          <div class="mbti-dim-item">
+            <h4>認識新事物時</h4>
+            <p>實感（Sensing）或<br/>直覺（Intuition）</p>
+          </div>
+          <div class="mbti-dim-item">
+            <h4>下決定時</h4>
+            <p>思考（Thinking）或<br/>情感（Feeling）</p>
+          </div>
+          <div class="mbti-dim-item">
+            <h4>生活風格是</h4>
+            <p>判斷（Judging）或<br/>感知（Perceiving）</p>
+          </div>
+        </div>
+        <div class="grid-3">
+          <img src="assets/card11_mbti1.png" alt="MBTI圖解1" class="card-img" loading="lazy" />
+          <img src="assets/card11_mbti2.png" alt="MBTI圖解2" class="card-img" loading="lazy" />
+          <img src="assets/card11_mbti3.png" alt="MBTI圖解3" class="card-img" loading="lazy" />
+        </div>
+      </section>
+
+      <!-- Card 12 -->
+      <section class="gamma-card image-only">
+        <img src="assets/card12_satir_banner.png" alt="薩提爾冰山" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 13 -->
+      <section class="gamma-card">
+        <div class="section-header-with-icon">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <h1>薩提爾冰山</h1>
+        </div>
+        <p>薩提爾的冰山模型分成水面上和水面下兩部分，由七個層級組成，其中有六個層級都在水面下。水面下的「自我」、「需求」、「期待」、「觀點」、「感受的感受」、「感受」等區塊層層疊加，最終凝聚成水面上大家能看見的「行為」。</p>
+        <p>薩提爾認為，如果要改變一個人的行為，我們必須了解和處理他們的內在世界。這需要深入到冰山的水面下，探索和理解影響個人行為的各種內在因素，如情緒、信仰、價值觀、經驗等。</p>
+        <img src="assets/card13_iceberg.png" alt="薩提爾冰山模型" class="card-img" style="margin-top: 1rem;" loading="lazy" />
+      </section>
+
+      <!-- Card 14 -->
+      <section class="gamma-card">
+        <h1>實作流程</h1>
+        <div class="step-list">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <h3>演練一：使用預設素材，體驗機器人流程。</h3>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <h3>演練二：運用多模態輸入，分析對話/互動。</h3>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <h3>演練三：個人素材的處理，促進溝通/合作。</h3>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 15 -->
+      <section class="gamma-card">
+        <h1>溝通機器人communicatorEd</h1>
+        <p>使用Gemini  3.0</p>
+        <p>
+          <a href="https://share.gemini.google/KZkPKGYhegdM" target="_blank" rel="noopener noreferrer">請點擊機器人小幫手</a>👉
+          <a href="https://share.gemini.google/KZkPKGYhegdM" target="_blank" rel="noopener noreferrer">https://gemini.google.com/gem/2bb0f18dc585?usp=sharing</a>
+        </p>
+        <div class="grid-2" style="margin-top: 1.25rem;">
+          <img src="assets/card05_robot1.png" alt="溝通機器人communicatorEd" class="card-img" style="max-width: 240px; margin: 0 auto;" loading="lazy" />
+          <div>
+            <h2>進入連結之後請按下【繼續對話】<br/>或是【儲存這個對話】</h2>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top: 1.5rem;">
+          <div class="sub-box">
+            <h4>專業對話分析</h4>
+            <p>使用ＭＢＴＩ和ＤiSC性格取向分析對話</p>
+          </div>
+          <div class="sub-box">
+            <h4>內在真我評估</h4>
+            <p>提供薩提爾冰山分析</p>
+          </div>
+          <div class="sub-box">
+            <h4>ＡＩ協助擬定各種策略</h4>
+            <p>提供具體的溝通改進策略</p>
+          </div>
+        </div>
+        <div class="solid-citation-banner">
+          公開介紹此機器人，或使用此機器人產出發表時，請引註：【來源：優履UNI與滔滔學教育學社ELA設計ＡＩ機器人小幫手communicatorEd】
+        </div>
+      </section>
+
+      <!-- Card 16 -->
+      <section class="gamma-card">
+        <h1>演練ㄧ：使用預設素材，體驗機器人分析流程</h1>
+        <p>可以點選任何一張圖，按右鍵“複製”來做練習(以下圖片摘自網路)。</p>
+        <div class="grid-4">
+          <img src="assets/card16_sample1.jpg" alt="預設素材1" class="card-img" loading="lazy" />
+          <img src="assets/card16_sample2.jpg" alt="預設素材2" class="card-img" loading="lazy" />
+          <img src="https://imgproxy.gamma.app/resize/quality:80/resizing_type:fit/width:2000/https://cdn.gamma.app/tyzp5waoixtd78m/ae87d96a77c14d7cb05f545ada4883a6/original/Yu-She-Su-Cai3.jpg" alt="預設素材3" class="card-img" loading="lazy" onerror="this.style.display='none'" />
+          <img src="assets/card16_sample4.jpg" alt="預設素材4" class="card-img" loading="lazy" />
+        </div>
+      </section>
+
+      <!-- Card 17 -->
+      <section class="gamma-card">
+        <h1>
+          1️⃣ 階段一：人格特質與對話歷程分析<br/>
+          2️⃣ 階段二：薩提爾冰山模型深度解析<br/>
+          3️⃣ 階段三：信件擬定（對準人格特質與非暴力溝通）<br/>
+          4️⃣ 階段四：策略與細節實施作法<br/>
+          5️⃣ 階段五：高激勵性與心理韌性建立之進階策略
+        </h1>
+      </section>
+
+      <!-- Card 18 -->
+      <section class="gamma-card">
+        <img src="assets/card18_gem1.png" alt="設定 Gem 查看技能" class="card-img" style="margin-bottom: 1rem;" loading="lazy" />
+        <h1>設定  --&gt;  Gem  --&gt;  查看技能</h1>
+      </section>
+
+      <!-- Card 19 -->
+      <section class="gamma-card">
+        <img src="assets/card19_gem2.png" alt="建立 手動建立" class="card-img" style="margin-bottom: 1rem;" loading="lazy" />
+        <h1>建立  --&gt;  手動建立</h1>
+      </section>
+
+      <!-- Card 20 -->
+      <section class="gamma-card">
+        <a href="https://sites.google.com/view/skill-communicatored/full-page-embed" target="_blank" rel="noopener noreferrer" class="embed-preview-card">
+          <div class="embed-preview-body">
+            <div class="embed-site-row">
+              <img src="https://www.gstatic.com/images/branding/productlogos/sites_2026/v3/ico/sites_2026_64dp.ico" alt="" class="embed-favicon" />
+              <span>sites.google.com</span>
+            </div>
+            <div class="embed-title">臺師大教創中心陳佩英教授與優履團隊研發</div>
+            <span class="embed-cta">Open in new tab ↗</span>
+          </div>
+          <img src="https://sites.google.com/sitesv-images-rt/APXyLQca8NdF5IFiHgGiozJMHaCN2T-DN-r0xhEaiCCyQL1yCN-CSoDDcsG34uxE7eNe0NYQglEMIBJ5-wXAKvFeqzB2W0zronsffDFD5kejRYXG0P1346ZNNrX9JjJU-lc6OLhnlNgWmB0fuyeJ-Gb3ekt-WNfxNwcIkYiZOwRnmH773fEynt83SJGyia-ZB0Y=w16383" alt="臺師大教創中心陳佩英教授與優履團隊研發" class="embed-thumb" loading="lazy" />
+        </a>
+      </section>
+
+      <!-- Card 21 -->
+      <section class="gamma-card">
+        <img src="assets/card21_gem3.png" alt="一鍵複製 貼上 建立" class="card-img" style="margin-bottom: 1rem;" loading="lazy" />
+        <h1>將三組指令【一鍵複製】--&gt; 【貼上】 --&gt;  【建立】</h1>
+      </section>
+
+      <!-- Card 22 -->
+      <section class="gamma-card">
+        <img src="assets/card22_gem4.png" alt="選擇立即使用" class="card-img" style="margin-bottom: 1rem;" loading="lazy" />
+        <h1>選擇【立即使用】</h1>
+      </section>
+
+      <!-- Card 23 -->
+      <section class="gamma-card">
+        <h1 style="text-align: center;">多模態物件輸入</h1>
+        <div class="centered-img-wrap">
+          <img src="assets/card23_multimodal.png" alt="多模態物件輸入" class="card-img" loading="lazy" />
+        </div>
+      </section>
+
+      <!-- Card 24 -->
+      <section class="gamma-card">
+        <h1>實際演練2～照片.影片分析</h1>
+        <h1>潛在衝突辨識—分析姿態與微表情</h1>
+        <h3>以下照片存取方式:</h3>
+        <div class="grid-2 align-start" style="margin-bottom: 1.25rem;">
+          <div class="sub-box">
+            <h4>方法一</h4>
+            <p>1.點選需要圖片<br/>2.按複製圖片</p>
+          </div>
+          <div class="sub-box">
+            <h4>方法二</h4>
+            <p>直接截圖</p>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom: 1rem;">
+          <img src="assets/card24_photo1.png" alt="演練照片1" class="card-img" loading="lazy" />
+          <img src="assets/card24_photo2.png" alt="演練照片2" class="card-img" loading="lazy" />
+        </div>
+        <div class="grid-2">
+          <img src="assets/card24_photo3.png" alt="演練照片3" class="card-img" loading="lazy" />
+          <img src="assets/card24_photo4.png" alt="演練照片4" class="card-img" loading="lazy" />
+        </div>
+      </section>
+
+      <!-- Card 25 -->
+      <section class="gamma-card">
+        <table class="shortcut-table">
+          <tbody>
+            <tr>
+              <td>
+                <h4>🟩 Window筆電：</h4>
+                <p>Win鍵 ＋ Shift鍵 ＋ S</p>
+              </td>
+              <td>
+                <h4>🟥 MAC筆電：</h4>
+                <p><strong>⇧ shift + ⌘ command + 4</strong></p>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <img src="assets/card25_win.png" alt="Windows 截圖快捷鍵" class="card-img" loading="lazy" />
+              </td>
+              <td>
+                <img src="assets/card25_mac.png" alt="Mac 截圖快捷鍵" class="card-img" loading="lazy" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- Card 26 -->
+      <section class="gamma-card">
+        <h2 style="margin: 0;">ＡＩ可以分析影片，請下載MP4檔案</h2>
+      </section>
+
+      <!-- Card 27 -->
+      <section class="gamma-card">
+        <h1>機器人喚回或是重新開始(方式一)</h1>
+        <img src="assets/card27_recall1.jpg" alt="機器人喚回方式一" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 28 -->
+      <section class="gamma-card">
+        <h1>機器人喚回或是重新開始(方式二)</h1>
+        <img src="assets/card28_recall2.jpg" alt="機器人喚回方式二" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 29 -->
+      <section class="gamma-card">
+        <h1 style="text-align: center;">自己的物件</h1>
+        <div class="centered-img-wrap">
+          <img src="assets/card29_own.png" alt="自己的物件" class="card-img" loading="lazy" />
+        </div>
+      </section>
+
+      <!-- Card 30 -->
+      <section class="gamma-card">
+        <h1>實際演練3～手機line群組截圖與去標籤</h1>
+        <h1>➡️截圖群組對話</h1>
+        <div class="grid-2 align-start" style="margin-top: 1rem;">
+          <div>
+            <p>手機長按某訊息➡️點選截圖</p>
+            <img src="assets/card30_line1.png" alt="手機長按訊息截圖" class="card-img" loading="lazy" />
+          </div>
+          <div>
+            <p>點選要截圖的範圍➡️選匿名</p>
+            <img src="assets/card30_line2.png" alt="點選範圍並選匿名" class="card-img" loading="lazy" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 31 -->
+      <section class="gamma-card">
+        <h1>實際演練3～長文分析</h1>
+        <h1>手機版</h1>
+        <ul>
+          <li>找一個您想分析的line對話群組，右上三條橫線→設定→傳送聊天記錄</li>
+          <li>使用Ｗord或google文件的取代功能，去除標籤（取代人名、去除個資（如Ｍail、電話號碼、住址、身分證....)</li>
+          <li>轉成PDF</li>
+        </ul>
+        <img src="assets/card31_mobile.png" alt="LINE手機版匯出聊天" class="card-img" style="margin-bottom: 1.5rem;" loading="lazy" />
+        <h1>電腦版</h1>
+        <ul>
+          <li>右上三個點點→儲存聊天</li>
+        </ul>
+        <img src="assets/card31_desktop.png" alt="LINE電腦版儲存聊天" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 32 -->
+      <section class="gamma-card image-only">
+        <img src="assets/card32_shot1.png" alt="實作截圖1" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 33 -->
+      <section class="gamma-card image-only">
+        <img src="assets/card33_shot2.png" alt="實作截圖2" class="card-img" loading="lazy" />
+      </section>
+
+      <!-- Card 34 -->
+      <section class="gamma-card">
+        <div class="grid-2">
+          <div>
+            <h1>也可以：輸入事件情境，e.g. 教務處想要邀請老師參加研習。</h1>
+          </div>
+          <img src="assets/card34_scenario.png" alt="輸入事件情境" class="card-img" loading="lazy" />
+        </div>
+      </section>
+
+      <!-- Card 35 -->
+      <section class="gamma-card">
+        <h1 style="text-align: center;">回顧今日所學</h1>
+        <div class="centered-img-wrap">
+          <img src="assets/card35_review.png" alt="回顧今日所學" class="card-img" loading="lazy" />
+        </div>
+      </section>
+
+      <!-- Card 36 -->
+      <section class="gamma-card">
+        <h1>check out</h1>
+        <h2>邀請您分享對於衝突與溝通機器人在運用有什麼發現或是感受…….</h2>
+        <div class="curipod-frame-wrap">
+          <iframe
+            src="https://curi.live/"
+            title="Embedded app"
+            class="curipod-frame"
+            allow="encrypted-media; camera; microphone"
+            sandbox="allow-forms allow-scripts allow-same-origin allow-modals allow-pointer-lock"
+            loading="lazy"
+          ></iframe>
+        </div>
+        <p style="margin-top: 0.75rem; font-size: 0.9rem;">
+          若內嵌畫面未顯示，可直接開啟：<a href="https://curi.live/" target="_blank" rel="noopener noreferrer">https://curi.live/</a>
+        </p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="圖片放大檢視">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    (function () {
+      const TARGET_HASH = "5cae49b1fea5b5b969cdc931b8338968940c92309aa2339360cdd5c77be4a4ff";
+      const STORAGE_KEY = "unlocked_1223_comm_v1";
+
+      const authGate = document.getElementById("auth-gate");
+      const appContent = document.getElementById("app-content");
+      const authForm = document.getElementById("auth-form");
+      const passwordInput = document.getElementById("password-input");
+      const authError = document.getElementById("auth-error");
+      const toggleVis = document.getElementById("toggle-vis");
+      const lockBtn = document.getElementById("lock-btn");
+
+      // Pure-JS SHA-256 fallback (for non-HTTPS file:// contexts where crypto.subtle may be unavailable)
+      function sha256Fallback(ascii) {
+        function rightRotate(value, amount) {
+          return (value >>> amount) | (value << (32 - amount));
+        }
+        const mathPow = Math.pow;
+        const maxWord = mathPow(2, 32);
+        const lengthProperty = "length";
+        let i, j;
+        let result = "";
+        const words = [];
+        const asciiBitLength = ascii[lengthProperty] * 8;
+        let hash = (sha256Fallback.h = sha256Fallback.h || []);
+        let k = (sha256Fallback.k = sha256Fallback.k || []);
+        let primeCounter = k[lengthProperty];
+        const isComposite = {};
+        for (let candidate = 2; primeCounter < 64; candidate++) {
+          if (!isComposite[candidate]) {
+            for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+            hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+            k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+          }
+        }
+        ascii += "\x80";
+        while ((ascii[lengthProperty] % 64) - 56) ascii += "\x00";
+        for (i = 0; i < ascii[lengthProperty]; i++) {
+          j = ascii.charCodeAt(i);
+          if (j >> 8) return "";
+          words[i >> 2] |= j << (((3 - i) % 4) * 8);
+        }
+        words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
+        words[words[lengthProperty]] = asciiBitLength;
+        for (j = 0; j < words[lengthProperty]; ) {
+          const w = words.slice(j, (j += 16));
+          const oldHash = hash;
+          hash = hash.slice(0, 8);
+          for (i = 0; i < 64; i++) {
+            const w15 = w[i - 15], w2 = w[i - 2];
+            const a = hash[0], e = hash[4];
+            const temp1 =
+              hash[7] +
+              (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+              ((e & hash[5]) ^ (~e & hash[6])) +
+              k[i] +
+              (w[i] =
+                i < 16
+                  ? w[i]
+                  : (w[i - 16] +
+                      (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                      w[i - 7] +
+                      (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                    0);
+            const temp2 =
+              (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+              ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+            hash = [(temp1 + temp2) | 0].concat(hash);
+            hash[4] = (hash[4] + temp1) | 0;
+          }
+          for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+        }
+        for (i = 0; i < 8; i++) {
+          for (j = 3; j + 1; j--) {
+            const b = (hash[i] >> (j * 8)) & 255;
+            result += (b < 16 ? 0 : "") + b.toString(16);
+          }
+        }
+        return result;
+      }
+
+      async function computeSha256(str) {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(str);
+          const hashBuf = await window.crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(hashBuf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+        const utf8 = unescape(encodeURIComponent(str));
+        return sha256Fallback(utf8);
+      }
+
+      function unlock() {
+        authGate.style.display = "none";
+        appContent.classList.add("unlocked");
+        sessionStorage.setItem(STORAGE_KEY, "1");
+      }
+
+      function lock() {
+        sessionStorage.removeItem(STORAGE_KEY);
+        appContent.classList.remove("unlocked");
+        authGate.style.display = "flex";
+        passwordInput.value = "";
+        authError.classList.remove("visible");
+        passwordInput.focus();
+      }
+
+      if (sessionStorage.getItem(STORAGE_KEY) === "1") {
+        unlock();
+      }
+
+      toggleVis.addEventListener("click", () => {
+        const isPwd = passwordInput.type === "password";
+        passwordInput.type = isPwd ? "text" : "password";
+        toggleVis.textContent = isPwd ? "🙈" : "👁️";
+      });
+
+      authForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const val = passwordInput.value.trim();
+        const hash = await computeSha256(val);
+        if (hash === TARGET_HASH) {
+          authError.classList.remove("visible");
+          unlock();
+        } else {
+          authError.classList.add("visible");
+          passwordInput.select();
+        }
+      });
+
+      lockBtn.addEventListener("click", lock);
+
+      // Lightbox
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightbox-img");
+      document.querySelectorAll(".card-img").forEach((img) => {
+        img.addEventListener("click", () => {
+          lightboxImg.src = img.src;
+          lightboxImg.alt = img.alt || "";
+          lightbox.classList.add("open");
+        });
+      });
+      lightbox.addEventListener("click", (e) => {
+        if (e.target !== lightboxImg) {
+          lightbox.classList.remove("open");
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox.classList.contains("open")) {
+          lightbox.classList.remove("open");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
